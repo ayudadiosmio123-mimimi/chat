@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Asistente Inteligente</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: #0f172a;
+  font-family: Arial, sans-serif;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #f1f5f9;
+}
+
+/* Header */
+.head {
+  background: #1d4ed8;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.head-icon {
+  font-size: 22px;
+}
+.head-title {
+  font-size: 14px;
+  font-weight: bold;
+  color: white;
+}
+.head-sub {
+  font-size: 11px;
+  color: rgba(255,255,255,0.65);
+  margin-top: 1px;
+}
+
+/* Mensajes */
+.msgs {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.msgs::-webkit-scrollbar { width: 3px; }
+.msgs::-webkit-scrollbar-thumb { background: #1e3a5f; }
+
+/* Bienvenida */
+.welcome {
+  text-align: center;
+  padding: 16px 8px;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.welcome strong {
+  display: block;
+  color: #f1f5f9;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 10px;
+}
+.chip {
+  padding: 5px 10px;
+  background: #1a2235;
+  border: 1px solid #243047;
+  border-radius: 12px;
+  font-size: 11px;
+  cursor: pointer;
+  color: #94a3b8;
+  font-family: Arial;
+}
+.chip:hover { border-color: #3b82f6; color: #60a5fa; }
+
+/* Burbujas */
+.msg-user {
+  align-self: flex-end;
+  max-width: 85%;
+  background: #1d4ed8;
+  color: #dbeafe;
+  padding: 8px 12px;
+  border-radius: 12px 3px 12px 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  word-break: break-word;
+}
+.msg-bot {
+  align-self: flex-start;
+  max-width: 92%;
+  background: #1a2235;
+  border: 1px solid #243047;
+  color: #e2e8f0;
+  padding: 8px 12px;
+  border-radius: 3px 12px 12px 12px;
+  font-size: 13px;
+  line-height: 1.65;
+  word-break: break-word;
+}
+.msg-bot b { color: #60a5fa; }
+
+/* Puntos de escritura */
+.typing {
+  display: flex;
+  gap: 4px;
+  padding: 4px 0;
+  align-items: center;
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  background: #3b82f6;
+  border-radius: 50%;
+  animation: blink 1.2s infinite;
+  opacity: 0.7;
+}
+.dot:nth-child(2) { animation-delay: 0.2s; }
+.dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes blink {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-5px); }
+}
+
+/* Input */
+.foot {
+  padding: 10px 12px 12px;
+  border-top: 1px solid #1e3a5f;
+  background: #111827;
+  flex-shrink: 0;
+}
+.input-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  background: #1a2235;
+  border: 1px solid #243047;
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+.input-row:focus-within { border-color: #3b82f6; }
+textarea {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #f1f5f9;
+  font-size: 13px;
+  resize: none;
+  max-height: 70px;
+  line-height: 1.4;
+  font-family: Arial;
+}
+textarea::placeholder { color: #475569; }
+button#enviar {
+  width: 32px;
+  height: 32px;
+  background: #1d4ed8;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  color: white;
+  font-size: 16px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+button#enviar:disabled { opacity: 0.4; cursor: not-allowed; }
+.credit {
+  text-align: center;
+  font-size: 10px;
+  color: #334155;
+  margin-top: 6px;
+}
+</style>
+</head>
+<body>
+
+<div class="head">
+  <div class="head-icon">💼</div>
+  <div>
+    <div class="head-title">Asistente Inteligente</div>
+    <div class="head-sub">● En línea · EmprendeTributario MX</div>
+  </div>
+</div>
+
+<div class="msgs" id="msgs">
+  <div class="welcome" id="welcome">
+    <strong>¡Hola! Soy el Asistente Inteligente</strong>
+    Aquí estoy para resolver tus dudas sobre emprendimiento y cultura tributaria.
+    <div class="chips">
+      <div class="chip" onclick="rapido('Como obtengo el RFC')">¿Cómo obtengo el RFC?</div>
+      <div class="chip" onclick="rapido('Que es el RESICO')">¿Qué es el RESICO?</div>
+      <div class="chip" onclick="rapido('Como valido mi idea de negocio')">Validar mi idea</div>
+      <div class="chip" onclick="rapido('Que regimen fiscal me conviene')">¿Qué régimen me conviene?</div>
+    </div>
+  </div>
+</div>
+
+<div class="foot">
+  <div class="input-row">
+    <textarea id="texto" placeholder="Escribe tu pregunta..." rows="1"></textarea>
+    <button id="enviar">➤</button>
+  </div>
+  <div class="credit">Milly Rocha · UAdeC · Piedras Negras, Coahuila · 2026</div>
+</div>
+
+<script>
+var API_KEY = "AIzaSyAb58rI4pJVnuDfnG1B3EyoKPTkWBQxo3g";
+
+var SISTEMA = "Eres el Asistente Inteligente de EmprendeTributario MX, tesis de Milly Rocha, UAdeC, Facultad de Administracion Contabilidad y Derecho, Piedras Negras Coahuila Mexico 2026. Eres amable profesional y motivador. Responde preguntas sobre emprendimiento y cultura tributaria en Mexico. RFC art 27 CFF inscripcion en 30 dias naturales. RESICO 626 ISR del 1 al 2.5 porciento hasta 3.5 millones anuales personas fisicas. Regimen 601 ISR 30 porciento personas morales SA de CV. Regimen 612 profesionistas contadores abogados. Regimen 625 plataformas digitales apps. CFDI arts 29 y 29-A CFF obligatorio requiere PAC. IVA 16 porciento general y 8 porciento en Piedras Negras zona fronteriza. Evasion fiscal art 108 CFF delito grave. RMF 2026 CFDI deben amparar operaciones reales. Nunca sugieras evasion fiscal. Responde siempre en español. Se conciso y claro.";
+
+var historial = [];
+var cargando = false;
+
+var textoEl = document.getElementById("texto");
+var enviarEl = document.getElementById("enviar");
+var msgsEl = document.getElementById("msgs");
+
+textoEl.addEventListener("input", function() {
+  this.style.height = "auto";
+  this.style.height = Math.min(this.scrollHeight, 70) + "px";
+});
+
+textoEl.addEventListener("keydown", function(e) {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    enviar();
+  }
+});
+
+enviarEl.addEventListener("click", function() {
+  enviar();
+});
+
+function quitarWelcome() {
+  var w = document.getElementById("welcome");
+  if (w) w.remove();
+}
+
+function agregarMensaje(rol, texto) {
+  quitarWelcome();
+  var div = document.createElement("div");
+  div.className = rol === "user" ? "msg-user" : "msg-bot";
+  div.innerHTML = texto
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+    .replace(/\n/g, "<br>");
+  msgsEl.appendChild(div);
+  msgsEl.scrollTop = msgsEl.scrollHeight;
+}
+
+function mostrarTyping() {
+  quitarWelcome();
+  var div = document.createElement("div");
+  div.id = "typing";
+  div.className = "msg-bot";
+  div.innerHTML = '<div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+  msgsEl.appendChild(div);
+  msgsEl.scrollTop = msgsEl.scrollHeight;
+}
+
+function quitarTyping() {
+  var t = document.getElementById("typing");
+  if (t) t.remove();
+}
+
+function enviar() {
+  var txt = textoEl.value.trim();
+  if (!txt || cargando) return;
+  cargando = true;
+  enviarEl.disabled = true;
+  textoEl.value = "";
+  textoEl.style.height = "auto";
+
+  agregarMensaje("user", txt);
+  historial.push({ role: "user", content: txt });
+  mostrarTyping();
+
+  var url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + API_KEY;
+  
+  // Build Gemini message format
+  var geminiMessages = [];
+  historial.slice(0, -1).forEach(function(m) {
+    geminiMessages.push({
+      role: m.role === "assistant" ? "model" : "user",
+      parts: [{ text: m.content }]
+    });
+  });
+  // Add current message
+  var lastMsg = historial[historial.length - 1];
+  geminiMessages.push({
+    role: "user",
+    parts: [{ text: lastMsg.content }]
+  });
+
+  fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      system_instruction: { parts: [{ text: SISTEMA }] },
+      contents: geminiMessages,
+      generationConfig: { maxOutputTokens: 600 }
+    })
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(data) {
+    var reply = "";
+    if (data.candidates && data.candidates[0] && data.candidates[0].content) {
+      data.candidates[0].content.parts.forEach(function(p) {
+        reply += p.text;
+      });
+    }
+    if (!reply && data.error) reply = "Error: " + data.error.message;
+    quitarTyping();
+    agregarMensaje("assistant", reply || "...");
+    historial.push({ role: "assistant", content: reply });
+  })
+  .catch(function() {
+    quitarTyping();
+    agregarMensaje("assistant", "Error de conexion. Intenta de nuevo.");
+  })
+  .finally(function() {
+    cargando = false;
+    enviarEl.disabled = false;
+    textoEl.focus();
+  });
+}
+
+function rapido(txt) {
+  textoEl.value = txt;
+  enviar();
+}
+</script>
+</body>
+</html>
